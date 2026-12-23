@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Wochenplan · CODE Construct</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e0e0e;color:#f5f5f4;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:47rem;margin:auto;padding:2rem 1.25rem}header,section{display:flex;align-items:center;justify-content:space-between;gap:1rem}strong{font-size:1.55rem;letter-spacing:-.08em}span{color:#ff7745}h1{font-size:clamp(2rem,7vw,3.8rem);letter-spacing:-.05em;line-height:1.05;margin:3rem 0 1rem}
+h2{font-size:1.15rem;margin:0}p{color:#c6c6c5;margin:.35rem 0}article{padding:1.2rem 0;border-top:1px solid #444}section{align-items:flex-start}time{color:#ff8959;min-width:5rem;font-weight:650;font-variant-numeric:tabular-nums}section div{flex:1;overflow-wrap:anywhere}button{background:#ff632d;border:0;border-radius:.7rem;font:inherit;font-weight:650;min-height:44px;padding:0 1rem;color:#111;cursor:pointer}footer{margin-top:2rem;color:#bbb;font-size:.9rem}#plan{margin-top:2rem}
+@media print{body{background:white;color:black}button{display:none}p,time,span,footer{color:#333}article{break-inside:avoid}}
+</style>
+<main><header><strong>CODE <span>Construct</span></strong><button hidden>Drucken</button></header>
+<h1>Wochenplan</h1><p id="info">Öffne den vollständigen Link aus CODE Construct, um die geteilte Woche zu sehen.</p>
+<div id="plan"></div><footer>Nur zum Lesen · Eine geteilte Momentaufnahme aktualisiert sich nicht. Prüfe Änderungen bei der Bauleitung.</footer></main>
+<script>
+const plan=document.querySelector('#plan'),info=document.querySelector('#info'),druck=document.querySelector('button');
+druck.onclick=()=>window.print();
+function tag(s){if(!/^\d{4}-\d\d-\d\d$/.test(s)||new Date(s).toISOString().slice(0,10)!==s)throw Error();return s.split('-').reverse().join('.')}
+function element(el,typ,text){const n=document.createElement(typ);n.textContent=text;el.append(n);return n}
+function lesen(){
+ plan.replaceChildren();druck.hidden=true;
+ if(!location.hash){info.textContent='Öffne den vollständigen Link aus CODE Construct, um die geteilte Woche zu sehen.';return}
+ try{
+ if(location.hash.length>8000||!location.hash.startsWith('#v1='))throw Error();
+ const [beginn,ende,daten]=JSON.parse(decodeURIComponent(location.hash.slice(4)));
+ if(!Array.isArray(daten)||!daten.length||daten.length>100)throw Error();
+ info.textContent=tag(beginn)+' – '+tag(ende)+' · '+daten.length+' Einsätze';
+ for(const eintrag of daten){
+ if(!Array.isArray(eintrag)||eintrag.length!==5||!eintrag.every(t=>typeof t==='string'))throw Error();
+ const [von,bis,gewerk,firma,bereich]=eintrag;
+ if(von<beginn||bis>ende||bis<von)throw Error();
+ const s=element(element(plan,'article',''),'section','');
+ element(s,'time',tag(von).slice(0,6)+(von===bis?'':' – '+tag(bis).slice(0,6)));
+ const box=element(s,'div','');element(box,'h2',gewerk);element(box,'p',[firma,bereich].filter(Boolean).join(' · '));
+ }
+ druck.hidden=false;
+ }catch{plan.replaceChildren();info.textContent='Der Link ist ungültig oder unvollständig. Bitte fordere einen neuen Wochenplan an.'}
+}
+window.addEventListener('hashchange',lesen);lesen();
+</script></html>
