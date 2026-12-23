@@ -27,7 +27,7 @@ function lesen(){
  if(location.hash.length>8000||!location.hash.startsWith('#v1='))throw Error();
  const [beginn,ende,daten]=JSON.parse(decodeURIComponent(location.hash.slice(4)));
  if(!Array.isArray(daten)||!daten.length||daten.length>100)throw Error();
- info.textContent=tag(beginn)+' – '+tag(ende)+' · '+daten.length+' Einsätze';
+ info.textContent=tag(beginn)+' – '+tag(ende)+' · '+daten.length+(daten.length===1?' Einsatz':' Einsätze');
  for(const eintrag of daten){
  if(!Array.isArray(eintrag)||eintrag.length!==5||!eintrag.every(t=>typeof t==='string'))throw Error();
  const [von,bis,gewerk,firma,bereich]=eintrag;
